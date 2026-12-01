@@ -326,7 +326,7 @@ Mezők:
 * name
 * bank
 * ruleSetVersion
-* templateVersion (`template-v1` vagy `template-v2`)
+* templateVersion (`template-v1`, `template-v2`, `template-v3` vagy `template-v4`)
 
 Mentés:
 

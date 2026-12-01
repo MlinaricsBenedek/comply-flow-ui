@@ -111,15 +111,37 @@ export interface GeneratedResponseResultResponse {
   promptVersion: string | null;
   modelName: string | null;
   processingTimeMs: number;
+  sources: ResponseSource[] | null;
 }
 
-export interface MatchedRuleResultResponse {
-  matched: boolean;
+export interface ResponseSource {
+  sourceId: string | null;
+  documentName: string | null;
+  chunkIndex: number;
+  text: string | null;
+  startChar: number;
+  endChar: number;
+  similarity: number;
+}
+
+export interface RuleConditionResultResponse {
+  field: string | null;
+  operator: string | null;
+  expected: string | null;
+  fieldPresent: boolean;
+  isMatched: boolean;
+}
+
+export interface RuleEvaluationTraceResponse {
+  ruleId: string | null;
+  ruleName: string | null;
   prioScore: number;
-  resultJson: string | null;
-  source: string | null;
-  effectiveFrom: string | null;
-  reason: string | null;
+  isMatched: boolean;
+  isSelected: boolean;
+  allConditionsMatched: boolean;
+  anyConditionsMatched: boolean;
+  allConditions: RuleConditionResultResponse[] | null;
+  anyConditions: RuleConditionResultResponse[] | null;
 }
 
 export interface PreProcessingResultResponse {
@@ -131,8 +153,8 @@ export interface PreProcessingResultResponse {
 export interface RuleDecisionResultResponse {
   decision: string | null;
   reason: string | null;
-  bank: BankName | null;
-  matchedRules: MatchedRuleResultResponse[] | null;
+  bank: string | null;
+  evaluationTrace: RuleEvaluationTraceResponse[] | null;
 }
 
 export interface ResponsePlanResultResponse {
@@ -156,6 +178,61 @@ export interface ProcessingErrorResponse {
   message: string | null;
 }
 
+export interface ProcessingDetailsResponse {
+  processing: {
+    id: number;
+    conversationId: number;
+    inputMessageId: number;
+    configurationId: number;
+    status: string | null;
+    errorType: string | null;
+    errorMessage: string | null;
+    createdAt: string;
+    startedAt: string | null;
+    finishedAt: string | null;
+  } | null;
+  message: MessageResponse | null;
+  conversation: ConversationResponse | null;
+  configuration: {
+    id: number;
+    name: string | null;
+    bank: string | null;
+    generationMode: string | null;
+    templateVersion: string | null;
+    promptVersion: string | null;
+    modelName: string | null;
+    modelParametersJson: string | null;
+    retrievalTopK: number | null;
+    retrievalMinSimilarity: number | null;
+    createdAt: string;
+  } | null;
+  preProcessing: (PreProcessingResultResponse & { id: number; processingId: number }) | null;
+  rules: {
+    id: number;
+    processingId: number;
+    decision: string | null;
+    reason: string | null;
+    bank: string | null;
+    evaluationTraceJson: string | null;
+  } | null;
+  responsePlan: (ResponsePlanResultResponse & { id: number; processingId: number }) | null;
+  response: {
+    id: number;
+    processingId: number;
+    generationMode: string | null;
+    responseText: string | null;
+    templateVersion: string | null;
+    promptVersion: string | null;
+    modelName: string | null;
+    modelParametersJson: string | null;
+    inputContextJson: string | null;
+    ragSourcesJson: string | null;
+    processingTimeMs: number;
+  } | null;
+  evaluationResults: (EvaluationResultResponse & { id: number; processingId: number })[] | null;
+  messages: MessageResponse[] | null;
+}
+
 export interface ProcessingResultResponse {
   id: number;
   status: string | null;
@@ -167,6 +244,7 @@ export interface ProcessingResultResponse {
   availabilityMessage: string | null;
   error: ProcessingErrorResponse | null;
   results: ProcessingArtifactsResponse | null;
+  details: ProcessingDetailsResponse | null;
 }
 
 export interface AiServiceErrorResponse {

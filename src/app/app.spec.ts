@@ -108,53 +108,58 @@ describe('HomePageComponent', () => {
     expect(modelSelect?.value).toBe('qwen2.5-1.5b-instruct');
   });
 
-  it('should create a template configuration without a rule set version', () => {
-    const fixture = TestBed.createComponent(CreateConfigurationPageComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    const bankSelect = [...compiled.querySelectorAll('label')]
-      .find((label) => label.textContent?.includes('Bank'))
-      ?.querySelector('select');
-    const nameInput = [...compiled.querySelectorAll('label')]
-      .find((label) => label.textContent?.includes('Name'))
-      ?.querySelector('input');
-    const templateVersionSelect = [...compiled.querySelectorAll('label')]
-      .find((label) => label.textContent?.includes('Template version'))
-      ?.querySelector('select');
-    const saveButton = [...compiled.querySelectorAll('button')]
-      .find((button) => button.textContent?.trim() === 'Save');
+  it.each(['template-v2', 'template-v3', 'template-v4'])(
+    'should create a template configuration with %s and without a rule set version',
+    (templateVersion) => {
+      const fixture = TestBed.createComponent(CreateConfigurationPageComponent);
+      fixture.detectChanges();
+      const compiled = fixture.nativeElement as HTMLElement;
+      const bankSelect = [...compiled.querySelectorAll('label')]
+        .find((label) => label.textContent?.includes('Bank'))
+        ?.querySelector('select');
+      const nameInput = [...compiled.querySelectorAll('label')]
+        .find((label) => label.textContent?.includes('Name'))
+        ?.querySelector('input');
+      const templateVersionSelect = [...compiled.querySelectorAll('label')]
+        .find((label) => label.textContent?.includes('Template version'))
+        ?.querySelector('select');
+      const saveButton = [...compiled.querySelectorAll('button')]
+        .find((button) => button.textContent?.trim() === 'Save');
 
-    expect(bankSelect?.value).toBe('otp');
-    expect(compiled.textContent).not.toContain('Rule set version');
-    expect([...(templateVersionSelect?.options ?? [])].map((option) => option.value)).toEqual([
-      'template-v1',
-      'template-v2',
-    ]);
-    expect(templateVersionSelect?.value).toBe('template-v1');
-    if (!bankSelect || !nameInput || !templateVersionSelect || !saveButton) {
-      throw new Error('Expected template configuration controls to be rendered.');
-    }
+      expect(bankSelect?.value).toBe('otp');
+      expect(compiled.textContent).not.toContain('Rule set version');
+      expect([...(templateVersionSelect?.options ?? [])].map((option) => option.value)).toEqual([
+        'template-v1',
+        'template-v2',
+        'template-v3',
+        'template-v4',
+      ]);
+      expect(templateVersionSelect?.value).toBe('template-v1');
+      if (!bankSelect || !nameInput || !templateVersionSelect || !saveButton) {
+        throw new Error('Expected template configuration controls to be rendered.');
+      }
 
-    bankSelect.value = 'raiffeisen';
-    bankSelect.dispatchEvent(new Event('change'));
-    templateVersionSelect.value = 'template-v2';
-    templateVersionSelect.dispatchEvent(new Event('change'));
-    nameInput.value = 'Test configuration';
-    nameInput.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    expect(saveButton.disabled).toBe(false);
+      bankSelect.value = 'raiffeisen';
+      bankSelect.dispatchEvent(new Event('change'));
+      templateVersionSelect.value = templateVersion;
+      templateVersionSelect.dispatchEvent(new Event('change'));
+      nameInput.value = 'Test configuration';
+      nameInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(saveButton.disabled).toBe(false);
 
-    saveButton.click();
+      saveButton.click();
 
-    const request = TestBed.inject(HttpTestingController).expectOne('/api/configurations/template');
-    expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({
-      name: 'Test configuration',
-      templateVersion: 'template-v2',
-      bank: 'raiffeisen',
-    });
-    request.flush({ id: 1, name: 'Test configuration', bank: 'raiffeisen' });
-  });
+      const request = TestBed.inject(HttpTestingController).expectOne('/api/configurations/template');
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toEqual({
+        name: 'Test configuration',
+        templateVersion,
+        bank: 'raiffeisen',
+      });
+      request.flush({ id: 1, name: 'Test configuration', bank: 'raiffeisen' });
+    },
+  );
 
   it('should send the selected bank with LLM configurations', () => {
     const fixture = TestBed.createComponent(CreateConfigurationPageComponent);

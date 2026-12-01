@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EMPTY, catchError, switchMap, takeWhile, timer } from 'rxjs';
-import { BankName, ConversationResponse, ProcessingResultResponse } from './api.models';
+import { ConversationResponse, ProcessingResultResponse } from './api.models';
 import { ConfigurationService } from './configuration.service';
 import { ConversationService } from './conversation.service';
 
@@ -82,24 +82,41 @@ import { ConversationService } from './conversation.service';
                   @if (rules.reason) {
                     <p>{{ rules.reason }}</p>
                   }
-                  @if (rules.matchedRules?.length) {
-                    <div class="table-wrap">
-                      <table>
-                        <thead><tr><th>Matched</th><th>Priority score</th><th>Reason</th><th>Source</th><th>Effective from</th><th>Result</th></tr></thead>
-                        <tbody>
-                          @for (rule of rules.matchedRules; track $index) {
-                            <tr>
-                              <td>{{ rule.matched ? 'Yes' : 'No' }}</td>
-                              <td>{{ rule.prioScore }}</td>
-                              <td>{{ rule.reason ?? '—' }}</td>
-                              <td>{{ rule.source ?? '—' }}</td>
-                              <td>{{ rule.effectiveFrom ?? '—' }}</td>
-                              <td><pre>{{ rule.resultJson ? formatJson(rule.resultJson) : '—' }}</pre></td>
-                            </tr>
+                  @for (rule of rules.evaluationTrace ?? []; track $index) {
+                    <details>
+                      <summary>{{ rule.ruleName ?? rule.ruleId ?? 'Rule' }} · {{ rule.isSelected ? 'Selected' : 'Not selected' }}</summary>
+                      <div class="panel-body">
+                        <div class="meta-grid">
+                          <div class="meta-box"><span>Rule ID</span><strong>{{ rule.ruleId ?? '—' }}</strong></div>
+                          <div class="meta-box"><span>Priority score</span><strong>{{ rule.prioScore }}</strong></div>
+                          <div class="meta-box"><span>Matched</span><strong>{{ rule.isMatched ? 'Yes' : 'No' }}</strong></div>
+                          <div class="meta-box"><span>Selected</span><strong>{{ rule.isSelected ? 'Yes' : 'No' }}</strong></div>
+                          <div class="meta-box"><span>All conditions matched</span><strong>{{ rule.allConditionsMatched ? 'Yes' : 'No' }}</strong></div>
+                          <div class="meta-box"><span>Any conditions matched</span><strong>{{ rule.anyConditionsMatched ? 'Yes' : 'No' }}</strong></div>
+                        </div>
+                        @for (group of [{ label: 'All conditions', conditions: rule.allConditions }, { label: 'Any conditions', conditions: rule.anyConditions }]; track group.label) {
+                          @if (group.conditions?.length) {
+                            <div class="table-wrap">
+                              <strong>{{ group.label }}</strong>
+                              <table>
+                                <thead><tr><th>Field</th><th>Operator</th><th>Expected</th><th>Field present</th><th>Matched</th></tr></thead>
+                                <tbody>
+                                  @for (condition of group.conditions; track $index) {
+                                    <tr>
+                                      <td>{{ condition.field ?? '—' }}</td>
+                                      <td>{{ condition.operator ?? '—' }}</td>
+                                      <td>{{ condition.expected ?? '—' }}</td>
+                                      <td>{{ condition.fieldPresent ? 'Yes' : 'No' }}</td>
+                                      <td>{{ condition.isMatched ? 'Yes' : 'No' }}</td>
+                                    </tr>
+                                  }
+                                </tbody>
+                              </table>
+                            </div>
                           }
-                        </tbody>
-                      </table>
-                    </div>
+                        }
+                      </div>
+                    </details>
                   }
                 </div>
               </details>
@@ -147,6 +164,54 @@ import { ConversationService } from './conversation.service';
                     <label>Generated response</label>
                     <textarea readonly rows="6">{{ response.text ?? 'No response text available.' }}</textarea>
                   </div>
+                  @if (response.sources?.length) {
+                    <div class="table-wrap">
+                      <strong>Sources</strong>
+                      <table>
+                        <thead><tr><th>Source ID</th><th>Document</th><th>Chunk</th><th>Text</th><th>Start</th><th>End</th><th>Similarity</th></tr></thead>
+                        <tbody>
+                          @for (source of response.sources; track $index) {
+                            <tr>
+                              <td>{{ source.sourceId ?? '—' }}</td>
+                              <td>{{ source.documentName ?? '—' }}</td>
+                              <td>{{ source.chunkIndex }}</td>
+                              <td>{{ source.text ?? '—' }}</td>
+                              <td>{{ source.startChar }}</td>
+                              <td>{{ source.endChar }}</td>
+                              <td>{{ source.similarity }}</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  }
+                </div>
+              </details>
+            }
+
+            @if (processing.details; as details) {
+              <details>
+                <summary>6. Audit details</summary>
+                <div class="panel-body">
+                  @if (details.response?.inputContextJson; as inputContext) {
+                    <div class="read-only-block"><label>Input context</label><pre>{{ formatJson(inputContext) }}</pre></div>
+                  }
+                  @for (section of [
+                    { label: 'Processing', value: details.processing },
+                    { label: 'Message', value: details.message },
+                    { label: 'Conversation', value: details.conversation },
+                    { label: 'Configuration', value: details.configuration },
+                    { label: 'Preprocessing', value: details.preProcessing },
+                    { label: 'Rules', value: details.rules },
+                    { label: 'Response plan', value: details.responsePlan },
+                    { label: 'Response', value: details.response },
+                    { label: 'Evaluation results', value: details.evaluationResults },
+                    { label: 'Messages', value: details.messages }
+                  ]; track section.label) {
+                    @if (section.value != null) {
+                      <div class="read-only-block"><label>{{ section.label }}</label><pre>{{ formatObject(section.value) }}</pre></div>
+                    }
+                  }
                 </div>
               </details>
             }
@@ -287,8 +352,8 @@ export class DetailsPageComponent implements OnInit {
     return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
   }
 
-  protected bankLabel(bank: BankName | null): string {
-    return bank === 'otp' ? 'OTP' : bank === 'raiffeisen' ? 'Raiffeisen' : '—';
+  protected bankLabel(bank: string | null): string {
+    return bank === 'otp' ? 'OTP' : bank === 'raiffeisen' ? 'Raiffeisen' : bank ?? '—';
   }
 
   protected formatJson(value: string): string {
@@ -300,6 +365,10 @@ export class DetailsPageComponent implements OnInit {
       }
       throw error;
     }
+  }
+
+  protected formatObject(value: object): string {
+    return JSON.stringify(value, null, 2);
   }
 
   private loadConversationTitle(id: number): void {

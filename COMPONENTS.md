@@ -71,6 +71,11 @@ A fő oldal, ahol a felhasználó:
 ### Feladata
 A részletes audit és ellenőrzési nézet, ahol a felhasználó megtekintheti, hogyan alakult át a kérés és az adatok feldolgozása.
 
+A feldolgozási eredmény szabálykiértékelési nyoma az összes vizsgált szabályt és azok
+feltételeit mutatja, a generált válasz mellett pedig a források is láthatók. Az
+összecsukható Audit details szakasz a válasz `details` objektumának rendelkezésre
+álló adatait jeleníti meg, beleértve a generálás bemeneti kontextusát is.
+
 ### Komponensek
 #### ChatDetailsHeader
 - Feladata: a fejléc megjelenítése

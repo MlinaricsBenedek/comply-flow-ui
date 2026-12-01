@@ -152,7 +152,7 @@ export class CreateConfigurationPageComponent {
   private readonly router = inject(Router);
   private readonly configurationService = inject(ConfigurationService);
 
-  protected readonly templateVersionOptions = ['template-v1', 'template-v2'] as const;
+  protected readonly templateVersionOptions = ['template-v1', 'template-v2', 'template-v3', 'template-v4'] as const;
   protected readonly promptVersionOptions = ['v1.1', 'v1.2', 'v1.3', 'v1.4'] as const;
   protected readonly modelOptions = [
     {
