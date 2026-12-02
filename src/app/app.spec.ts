@@ -89,7 +89,7 @@ describe('HomePageComponent', () => {
     expect(promptVersionSelect?.value).toBe('v1.1');
   });
 
-  it('should offer only Qwen 2.5 1.5B for LLM configurations', () => {
+  it('should offer only Qwen 2.5 3B for LLM configurations', () => {
     const fixture = TestBed.createComponent(CreateConfigurationPageComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
@@ -103,9 +103,9 @@ describe('HomePageComponent', () => {
       ?.querySelector('select');
 
     expect([...(modelSelect?.options ?? [])].map((option) => option.value)).toEqual([
-      'qwen2.5-1.5b-instruct',
+      'Qwen/Qwen2.5-3B-Instruct',
     ]);
-    expect(modelSelect?.value).toBe('qwen2.5-1.5b-instruct');
+    expect(modelSelect?.value).toBe('Qwen/Qwen2.5-3B-Instruct');
   });
 
   it.each(['template-v2', 'template-v3', 'template-v4'])(
@@ -196,7 +196,7 @@ describe('HomePageComponent', () => {
     expect(request.request.body).toEqual({
       name: 'Test LLM configuration',
       promptVersion: 'v1.1',
-      modelName: 'qwen2.5-1.5b-instruct',
+      modelName: 'Qwen/Qwen2.5-3B-Instruct',
       modelParameters: {
         max_new_tokens: 180,
         temperature: 0.7,
@@ -264,7 +264,7 @@ describe('HomePageComponent', () => {
       bank: 'raiffeisen',
       retrievalTopK: 10,
       retrievalMinSimilarity: 0,
-      modelName: 'qwen2.5-1.5b-instruct',
+      modelName: 'Qwen/Qwen2.5-3B-Instruct',
       modelParameters: { max_new_tokens: 180, temperature: 0.7, top_p: 0.9 },
     });
     request.flush({ id: 3, name: 'RAG configuration' });
@@ -282,7 +282,7 @@ describe('HomePageComponent', () => {
       generationMode: 'rag',
       retrievalTopK: 5,
       retrievalMinSimilarity: 0,
-      modelName: 'qwen2.5-1.5b-instruct',
+      modelName: 'Qwen/Qwen2.5-3B-Instruct',
       modelParameters: { temperature: 0.7 },
     });
     fixture.detectChanges();

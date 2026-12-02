@@ -156,8 +156,8 @@ export class CreateConfigurationPageComponent {
   protected readonly promptVersionOptions = ['v1.1', 'v1.2', 'v1.3', 'v1.4'] as const;
   protected readonly modelOptions = [
     {
-      id: 'qwen2.5-1.5b-instruct',
-      name: 'Qwen/Qwen2.5-1.5B-Instruct',
+      id: 'Qwen/Qwen2.5-3B-Instruct',
+      name: 'Qwen/Qwen2.5-3B-Instruct',
       description: 'Alapértelmezett válaszgeneráló modell',
     },
   ];
